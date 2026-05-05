@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>GuardiaVia</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial;
+      background: #0b0f1a;
+      color: white;
+      text-align: center;
+    }
+
+    .container {
+      padding: 20px;
+    }
+
+    .card {
+      background: #111827;
+      padding: 20px;
+      border-radius: 15px;
+      margin-bottom: 15px;
+    }
+
+    .btn {
+      padding: 15px;
+      border-radius: 12px;
+      border: none;
+      width: 100%;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .sos {
+      background: red;
+      color: white;
+      font-weight: bold;
+    }
+
+    .status {
+      color: #22c55e;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+
+    <h2>GuardiaVia</h2>
+
+    <div class="card">
+      <div class="status">🟢 Monitorando</div>
+      <p id="location">Localização: --</p>
+      <p id="speed">Velocidade: 0 km/h</p>
+    </div>
+
+    <button class="btn sos" onclick="sendAlert()">
+      🚨 SOS - ENVIAR ALERTA
+    </button>
+
+  </div>
+
+  <script>
+    let lastPosition = null;
+
+    // pegar localização em tempo real
+    navigator.geolocation.watchPosition((pos) => {
+      const lat = pos.coords.latitude;
+      const lng = pos.coords.longitude;
+
+      document.getElementById("location").innerText =
+        `Localização: ${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+
+      // calcular velocidade simples
+      if (lastPosition) {
+        const dist = Math.sqrt(
+          Math.pow(lat - lastPosition.lat, 2) +
+          Math.pow(lng - lastPosition.lng, 2)
+        );
+
+        const speed = dist * 111000 * 3.6; // km/h aproximado
+        document.getElementById("speed").innerText =
+          `Velocidade: ${speed.toFixed(0)} km/h`;
+      }
+
+      lastPosition = { lat, lng };
+    });
+
+    async function sendAlert() {
+      if (!lastPosition) {
+        alert("Sem localização!");
+        return;
+      }
+
+      const lat = lastPosition.lat;
+      const lng = lastPosition.lng;
+
+      const message = `🚨 ALERTA!\nhttps://maps.google.com/?q=${lat},${lng}`;
+
+      // ⚠️ TEMPORÁRIO (abre WhatsApp manual)
+      window.open(
+        `https://wa.me/5511999999999?text=${encodeURIComponent(message)}`
+      );
+    }
+  </script>
+</body>
+</html>
